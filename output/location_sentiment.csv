@@ -1,0 +1,31 @@
+location,Positive,Negative,Neutral,total,dominant_sentiment
+Boston,8273,7212,17170,32655,Neutral
+São Paulo,8264,7258,17108,32630,Neutral
+New York,8247,7188,17173,32608,Neutral
+Bangalore,8128,7313,17093,32534,Neutral
+Chicago,8297,7299,16919,32515,Neutral
+Denver,8149,7281,17065,32495,Neutral
+London,8086,7210,17187,32483,Neutral
+Phoenix,8263,7140,17012,32415,Neutral
+Lagos,8080,7313,16992,32385,Neutral
+Seattle,8093,7337,16954,32384,Neutral
+Cape Town,8256,7218,16906,32380,Neutral
+Berlin,8112,7201,17059,32372,Neutral
+Paris,8224,7166,16979,32369,Neutral
+Sydney,8308,7170,16869,32347,Neutral
+San Francisco,8166,7188,16985,32339,Neutral
+Toronto,8265,7325,16735,32325,Neutral
+Delhi,8209,7165,16932,32306,Neutral
+Houston,8187,7251,16863,32301,Neutral
+Nairobi,8285,7050,16939,32274,Neutral
+Seoul,8018,7237,17014,32269,Neutral
+Miami,8170,7215,16861,32246,Neutral
+Dubai,8181,7044,17011,32236,Neutral
+Tokyo,8203,7180,16848,32231,Neutral
+Shanghai,8196,7237,16777,32210,Neutral
+Los Angeles,8247,7158,16780,32185,Neutral
+Buenos Aires,8040,7140,16959,32139,Neutral
+Mexico City,8268,7078,16784,32130,Neutral
+Bangkok,8146,7163,16809,32118,Neutral
+Singapore,8092,7190,16788,32070,Neutral
+Mumbai,8091,7140,16818,32049,Neutral

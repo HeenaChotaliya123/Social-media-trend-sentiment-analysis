@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Social Media Trend & Sentiment Analysis Dashboard — Visualizing 1M+ tweet analytics powered by Apache Spark">
+    <title>Social Media Analytics Dashboard | Spark Sentiment Analysis</title>
+
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Dashboard Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         HEADER — Title + Live Badge
+    ════════════════════════════════════════════════════════════════ -->
+    <header class="header">
+        <div class="header__badge">
+            <span class="pulse-dot"></span>
+            Apache Spark Analytics Dashboard
+        </div>
+        <h1 class="header__title">Social Media Trend & Sentiment Analysis</h1>
+        <p class="header__subtitle">Processing 1M+ tweets · Rule-based Sentiment · Real-time Visualization</p>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         STATS BAR — Overview Metrics
+    ════════════════════════════════════════════════════════════════ -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-icon blue">📊</div>
+            <div>
+                <div class="stat-value" id="statTweets">—</div>
+                <div class="stat-label">Total Tweets</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon emerald">#</div>
+            <div>
+                <div class="stat-value" id="statHashtags">—</div>
+                <div class="stat-label">Unique Hashtags</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon purple">📅</div>
+            <div>
+                <div class="stat-value" id="statDays">—</div>
+                <div class="stat-label">Days Analyzed</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon amber">🌍</div>
+            <div>
+                <div class="stat-value" id="statLocations">—</div>
+                <div class="stat-label">Locations</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         NAVIGATION — Section Tabs
+    ════════════════════════════════════════════════════════════════ -->
+    <nav class="nav">
+        <button class="nav__btn active" data-section="sentiment">📈 Sentiment Dashboard</button>
+        <button class="nav__btn" data-section="hashtags"># Trending Hashtags</button>
+        <button class="nav__btn" data-section="keywords">🔤 Keyword Analysis</button>
+        <button class="nav__btn" data-section="analytics">🔬 Advanced Analytics</button>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         MAIN CONTENT
+    ════════════════════════════════════════════════════════════════ -->
+    <main class="main">
+
+        <!-- ─────────────────────────────────────────────────────────
+             SECTION 1: SENTIMENT DASHBOARD
+        ────────────────────────────────────────────────────────── -->
+        <div id="sentiment" class="section active">
+            <h2 class="section__title"><span class="icon">📈</span> Sentiment Dashboard</h2>
+
+            <!-- Row 1: Pie + Timeline -->
+            <div class="grid grid--1-2" style="margin-bottom: var(--gap);">
+                <!-- Sentiment Distribution Pie -->
+                <div class="card">
+                    <div class="card__header">
+                        <span class="card__title">🎯 Overall Distribution</span>
+                        <span class="card__badge live">Live Data</span>
+                    </div>
+                    <div class="card__body">
+                        <div class="chart-container">
+                            <canvas id="sentimentPie"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sentiment Over Time -->
+                <div class="card">
+                    <div class="card__header">
+                        <span class="card__title">📊 Sentiment Over Time</span>
+                        <span class="card__badge trend">30 Days</span>
+                    </div>
+                    <div class="card__body">
+                        <div class="chart-container tall">
+                            <canvas id="sentimentTimeline"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Hourly Activity -->
+            <div class="grid grid--1">
+                <div class="card">
+                    <div class="card__header">
+                        <span class="card__title">⏰ Tweet Activity by Hour</span>
+                        <span class="card__badge trend">24h Pattern</span>
+                    </div>
+                    <div class="card__body">
+                        <div class="chart-container short">
+                            <canvas id="hourlyActivity"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─────────────────────────────────────────────────────────
+             SECTION 2: TRENDING HASHTAGS
+        ────────────────────────────────────────────────────────── -->
+        <div id="hashtags" class="section">
+            <h2 class="section__title"><span class="icon">#</span> Trending Hashtags</h2>
+
+            <div class="grid grid--2" style="margin-bottom: var(--gap);">
+                <!-- Hashtag Bar Chart -->
+                <div class="card">
+                    <div class="card__header">
+                        <span class="card__title">📊 Top 10 Hashtags</span>
+                        <span class="card__badge trend">Overall</span>
+                    </div>
+                    <div class="card__body">
+                        <div class="chart-container tall">
+                            <canvas id="hashtagChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hashtag Table -->
+                <div class="card">
+                    <div class="card__header">
+                        <span class="card__title">📋 Full Ranking</span>
+                        <span class="card__badge live">Top 20</span>
+                    </div>
+                    <div class="card__body">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Hashtag</th>
+                                    <th>Mentions</th>
+                                    <th>Spread</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hashtagTableBody">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─────────────────────────────────────────────────────────
+             SECTION 3: KEYWORD ANALYSIS
+        ────────────────────────────────────────────────────────── -->
+        <div id="keywords" class="section">
+            <h2 class="section__title"><span class="icon">🔤</span> Keyword Analysis</h2>
+
+            <!-- Keyword Bar Chart -->
+            <div class="grid grid--1" style="margin-bottom: var(--gap);">
+                <div class="card">
+                    <div class="card__header">
+                        <span class="card__title">📊 Most Frequent Keywords</span>
+                        <span class="card__badge trend">Top 10</span>
+                    </div>
+                    <div class="card__body">
+                        <div class="chart-container">
+                            <canvas id="keywordChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Positive & Negative Word Tags -->
+            <div class="grid grid--2">
+                <div class="card">
+                    <div class="card__header">
+                        <span class="card__title">✅ Positive Sentiment Words</span>
+                        <span class="card__badge" style="background:rgba(16,185,129,0.12);color:#10b981;">Top 15</span>
+                    </div>
+                    <div class="card__body">
+                        <div class="word-grid" id="positiveWords">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card__header">
+                        <span class="card__title">❌ Negative Sentiment Words</span>
+                        <span class="card__badge" style="background:rgba(244,63,94,0.12);color:#f43f5e;">Top 15</span>
+                    </div>
+                    <div class="card__body">
+                        <div class="word-grid" id="negativeWords">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─────────────────────────────────────────────────────────
+             SECTION 4: ADVANCED ANALYTICS
+        ────────────────────────────────────────────────────────── -->
+        <div id="analytics" class="section">
+            <h2 class="section__title"><span class="icon">🔬</span> Advanced Analytics</h2>
+
+            <!-- Hashtag vs Keyword Comparison -->
+            <div class="grid grid--1" style="margin-bottom: var(--gap);">
+                <div class="card">
+                    <div class="card__header">
+                        <span class="card__title">⚔️ Hashtag vs Keyword Trends</span>
+                        <span class="card__badge trend">Comparison</span>
+                    </div>
+                    <div class="card__body">
+                        <div class="chart-container tall">
+                            <canvas id="comparisonChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spike Detection + Location Sentiment -->
+            <div class="grid grid--2">
+                <!-- Spike Detection -->
+                <div class="card">
+                    <div class="card__header">
+                        <span class="card__title">⚡ Sentiment Spike Detection</span>
+                        <span class="card__badge" style="background:rgba(245,158,11,0.12);color:#f59e0b;">Anomalies</span>
+                    </div>
+                    <div class="card__body">
+                        <ul class="spike-list" id="spikeList">
+                            <!-- Populated by JavaScript -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Location Sentiment -->
+                <div class="card">
+                    <div class="card__header">
+                        <span class="card__title">🌍 Sentiment by Location</span>
+                        <span class="card__badge live">Geographic</span>
+                    </div>
+                    <div class="card__body">
+                        <div class="location-grid" id="locationGrid">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         FOOTER
+    ════════════════════════════════════════════════════════════════ -->
+    <footer class="footer">
+        Social Media Trend & Sentiment Analysis Dashboard · IoT Data Analytics Lab ·
+        Powered by <a href="https://spark.apache.org" target="_blank">Apache Spark</a> &
+        <a href="https://www.chartjs.org" target="_blank">Chart.js</a>
+    </footer>
+
+    <!-- Dashboard Logic -->
+    <script src="script.js"></script>
+</body>
+</html>

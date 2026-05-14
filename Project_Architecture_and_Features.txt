@@ -1,0 +1,73 @@
+# Project Architecture and Features
+
+## 1. Project Overview
+This project is a high-performance batch-processing pipeline designed to perform trend detection and sentiment analysis on a massive dataset of social media posts (over 1 million records). Leveraging the Apache Spark ecosystem, it processes raw data through extensive cleaning, scores it for sentiment, aggregates metrics, and conducts advanced analytics. It outputs results suited for visualizations, dashboards, and advanced database querying.
+
+## 2. Tech Stack
+- **Apache Spark (PySpark)**: The core engine handling distributed data processing, optimized for big data workloads.
+- **Python**: Used for orchestrating the PySpark pipeline, data generation, and analytics logic.
+- **Apache Hive**: A SQL querying layer overlaying the big data processing, useful for complex analytical queries on processed data.
+- **MongoDB**: Used as a fast, flexible document store serving the analytics dashboard API.
+- **HTML/CSS/JS (Chart.js)**: Powers the frontend analytics dashboard. Real-time rendering of charts and grids based on pre-computed outputs.
+
+## 3. System Architecture
+The system uses a Zero-Backend local execution architecture designed to easily scale up to distributed clusters.
+
+**Data Flow:**
+1. **Raw CSV Input:** Starts with a generated synthetic dataset of 1M+ tweets.
+2. **Spark Read:** Uses an explicit schema to avoid performance overhead from inference.
+3. **Parallel Processing:** Data is repartitioned across all available cores for high-speed local processing.
+4. **Data Cleaning:** A 7-step pipeline cleans URLs, normalizes text, removes stopwords, tokenizes strings, and extracts hashtags.
+5. **Sentiment Scoring:** A highly efficient rule-based approach using fast `array_intersect` with positive/negative word lists calculates sentiment without costly Machine Learning Python UDFs.
+6. **Aggregations & Trends:** Uses Spark Window functions to extract daily top-N hashtags and keyword trends.
+7. **Advanced Analytics:** Computes rolling averages, sentiment spikes, and geographically driven trends.
+8. **Export / Storage:** Data splits into visualization-ready CSVs (for the frontend), Hive tables (for SQL analytics), and MongoDB documents (for dashboard API serving).
+
+## 4. Detailed Features
+- **Large Scale Processing:** Seamlessly processes 1M+ tweets with efficient Spark-native operations.
+- **High-Speed Sentiment Engine:** Rule-based sentiment analysis (~5-10x faster than ML models) matches tokens with predefined positive and negative word lists.
+- **Trend Detection:** Window functions determine daily top-N hashtags and recurring keywords.
+- **Sentiment Shift Detection:** Analyzes historical data to detect rolling averages, flagging statistically significant "spikes" or "drops" in sentiment.
+- **Hashtag vs Keyword Comparison:** Checks if explicit hashtags align with organic tweet content.
+- **Geographic Sentiment Analysis:** Pinpoints the dominant sentiment based on location to determine geographic trends.
+- **Zero-Latency Dashboard:** Features a clean HTML/JS dashboard styled with modern UI principles, driven by pre-computed CSV files and Chart.js.
+- **Scalability:** Easily swappable from local execution (`local[*]`) to an enterprise cluster (`yarn` or `spark://`).
+
+## 5. File Directory & Roles
+
+### Root Level
+- **README.md**: Introduction, setup instructions, architecture overview, and run commands.
+
+### `config/`
+- **settings.py**: Stores global configuration including file paths, Spark configurations, and rule-based word lists (positive/negative keywords).
+
+### `data/`
+- **generate_dataset.py**: Script to generate a synthetic dataset of 1 million tweet records for testing the pipeline.
+- **tweets_1m.csv**: The 300+ MB dataset created by the generator script.
+
+### `src/` (Core Logic)
+- **pipeline.py**: The main orchestrator. It ties together preprocessing, sentiment scoring, and analytics, managing the lifecycle of the PySpark DataFrame.
+- **preprocessing.py**: Responsible for cleaning the raw text. It handles deduplication, null removals, regex URL cleaning, lowercasing, stopword removal, and tokenization.
+- **sentiment.py**: Computes sentiment scores using an array intersection method against word lists, assigning a final Positive/Negative/Neutral label.
+- **trends.py**: Applies window functions and aggregations to detect overall and daily trending hashtags and keywords.
+- **analytics.py**: Implements advanced analytics such as rolling window sentiment shift detection, location-based sentiment grouping, influential word extraction, and hashtag/keyword discrepancy analysis.
+
+### `hive/`
+- **create_tables.hql**: Hive Data Definition Language (DDL) queries to create analytical tables over the exported outputs.
+
+### `mongodb/`
+- **insert_results.py**: Script to seed the analytical results into a MongoDB instance for rapid, scalable API consumption.
+
+### `docs/`
+- **architecture.md**: Details system design choices, emphasizing the Zero-Backend architecture and MongoDB integration.
+- **performance.md**: Notes on Spark optimizations (lazy evaluation, partitioning, minimizing shuffles).
+- **viva_questions.md**: Document with Q&A targeted for lab examinations or academic review.
+
+### `frontend/`
+- **index.html**: The main layout for the analytics dashboard containing navigational tabs and layout grids.
+- **style.css**: Stylesheet providing the modern, responsive UI elements for the dashboard.
+- **script.js**: The frontend logic that pulls processed data from CSVs and populates the Chart.js instances and data tables dynamically.
+- **data/**: Directory containing the pre-computed CSV files populated by the Spark output to feed the frontend charts.
+
+### `output/`
+- The target directory for all visualization-ready CSV files dynamically generated by the PySpark pipeline.
